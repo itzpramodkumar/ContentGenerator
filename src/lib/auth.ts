@@ -124,16 +124,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
 
-    async session({ session, token }) {
-      if (session.user) {
-        const sessionUser = session.user as any;
+//     async session({ session, token }) {
+//       if (session.user) {
+//         const sessionUser = session.user as any;
 
-        sessionUser.id = token.id;
-        sessionUser.plan = token.plan;
-        sessionUser.usageCount = token.usageCount;
-      }
+//         sessionUser.id = token.id;
+//         sessionUser.plan = token.plan;
+//         sessionUser.usageCount = token.usageCount;
+//       }
 
-      return session;
-    },
-  },
-});
+//       return session;
+//     },
+//   },
+// });
+async session({ session, token }) {
+  if (session.user) {
+    const sessionUser = session.user as {
+      id?: string;
+      plan?: string;
+      usageCount?: number;
+    };
+
+    sessionUser.id = token.id as string;
+    sessionUser.plan = token.plan as string;
+    sessionUser.usageCount = token.usageCount as number;
+  }
+
+  return session;
+}
