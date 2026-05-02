@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 
+// 🔹 Custom Error
 class CustomAuthError extends CredentialsSignin {
   code: string;
 
@@ -29,8 +30,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
           Google({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
           }),
         ]
       : []),
@@ -84,7 +85,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await dbConnect();
 
         const email = user.email?.toLowerCase().trim();
-
         if (!email) return false;
 
         const existingUser = await User.findOne({ email });
@@ -124,31 +124,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
 
-//     async session({ session, token }) {
-//       if (session.user) {
-//         const sessionUser = session.user as any;
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.plan = token.plan as string;
+        session.user.usageCount = token.usageCount as number;
+      }
 
-//         sessionUser.id = token.id;
-//         sessionUser.plan = token.plan;
-//         sessionUser.usageCount = token.usageCount;
-//       }
-
-//       return session;
-//     },
-//   },
-// });
-async session({ session, token }) {
-  if (session.user) {
-    const sessionUser = session.user as {
-      id?: string;
-      plan?: string;
-      usageCount?: number;
-    };
-
-    sessionUser.id = token.id as string;
-    sessionUser.plan = token.plan as string;
-    sessionUser.usageCount = token.usageCount as number;
-  }
-
-  return session;
-}
+      return session;
+    },
+  },
+});
